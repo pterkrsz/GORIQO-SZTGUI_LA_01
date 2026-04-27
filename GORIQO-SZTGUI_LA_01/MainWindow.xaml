@@ -1,0 +1,395 @@
+<Window x:Class="GORIQO_SZTGUI_LA_01.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:GORIQO_SZTGUI_LA_01.ViewModels"
+        xmlns:models="clr-namespace:GORIQO_SZTGUI_LA_01.Models"
+        Title="EcoCell Solar Monitor" Height="800" Width="1200"
+        Background="#F4F7FB" FontFamily="Segoe UI">
+
+    <Window.DataContext>
+        <vm:MainWindowViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="Brand"  Color="#00AADF"/>
+        <SolidColorBrush x:Key="Accent" Color="#F0961A"/>
+        <SolidColorBrush x:Key="Green"  Color="#10B981"/>
+        <SolidColorBrush x:Key="Purple" Color="#8B5CF6"/>
+        <SolidColorBrush x:Key="Navy"   Color="#0D3349"/>
+        <SolidColorBrush x:Key="Text"   Color="#1E293B"/>
+        <SolidColorBrush x:Key="Muted"  Color="#64748B"/>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background"   Value="White"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding"      Value="20,16"/>
+            <Setter Property="Margin"       Value="6"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect ShadowDepth="1" BlurRadius="10" Opacity="0.08"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Title" TargetType="TextBlock">
+            <Setter Property="FontSize"   Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Margin"     Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Lbl" TargetType="TextBlock">
+            <Setter Property="FontSize"   Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        </Style>
+        <Style x:Key="Val" TargetType="TextBlock">
+            <Setter Property="FontSize"   Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Margin"     Value="0,2,0,10"/>
+        </Style>
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Foreground"      Value="White"/>
+            <Setter Property="Background"      Value="{StaticResource Accent}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding"         Value="14,7"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="PvRow" DataType="{x:Type models:PvChannel}">
+            <Grid Margin="0,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" Foreground="{StaticResource Brand}" FontWeight="SemiBold" FontSize="13"/>
+                <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold"><Run Text="{Binding Voltage, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                <TextBlock Grid.Column="2" FontSize="13" FontWeight="SemiBold"><Run Text="{Binding Current, StringFormat='{}{0:F2}'}"/><Run Text=" A"/></TextBlock>
+                <TextBlock Grid.Column="3" FontSize="13" FontWeight="SemiBold"><Run Text="{Binding Power, StringFormat='{}{0:F2}'}"/><Run Text=" kW"/></TextBlock>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="AcRow" DataType="{x:Type models:AcPhase}">
+            <Grid Margin="0,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="13"/>
+                <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold"><Run Text="{Binding Voltage, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                <TextBlock Grid.Column="2" FontSize="13" FontWeight="SemiBold"><Run Text="{Binding Current, StringFormat='{}{0:F2}'}"/><Run Text=" A"/></TextBlock>
+                <TextBlock Grid.Column="3" FontSize="13" FontWeight="SemiBold" Text="{Binding Frequency}"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Navy}" Padding="24,14">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Settings" Style="{StaticResource Btn}"
+                        Command="{Binding OpenSettingsCommand}"/>
+                <StackPanel DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center">
+                    <TextBlock Foreground="#9DB7C7" FontSize="11" HorizontalAlignment="Right">
+                        <Run Text="Inverter "/><Run Text="{Binding Info.SerialNumber}" Foreground="White" FontWeight="SemiBold"/>
+                    </TextBlock>
+                    <TextBlock Foreground="#9DB7C7" FontSize="11" HorizontalAlignment="Right">
+                        <Run Text="Updated "/><Run Text="{Binding Info.SystemTime, StringFormat='HH:mm:ss'}" Foreground="#CFE0EA"/>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Rectangle Width="4" Height="22" Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"/>
+                    <TextBlock FontSize="18" FontWeight="Bold" Foreground="{StaticResource Brand}" Margin="10,0,0,0">
+                        <Run Text="eco"/><Run Text="2" BaselineAlignment="Subscript" FontSize="12"/><Run Text="cell"/>
+                    </TextBlock>
+                    <TextBlock Text="SOLAR MONITOR" FontSize="9" FontWeight="SemiBold"
+                               Foreground="#88AABF" Margin="10,5,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="6">
+            <StackPanel>
+
+                <!-- KPI tiles -->
+                <UniformGrid Columns="3" Margin="0,6,0,0">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="SOLAR POWER" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource Brand}" Margin="0,4,0,0">
+                                <Run Text="{Binding Generation.TotalSolarPower, StringFormat='{}{0:F2}'}"/>
+                                <Run Text=" kW" FontSize="13" Foreground="{StaticResource Muted}"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Lbl}" Margin="0,4,0,0">
+                                <Run Text="Today  "/>
+                                <Run Text="{Binding Generation.DailyProduction, StringFormat='{}{0:F1} kWh'}" Foreground="{StaticResource Text}" FontWeight="SemiBold"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="GRID" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource Accent}" Margin="0,4,0,0">
+                                <Run Text="{Binding Grid.TotalGridPower, StringFormat='{}{0:F2}'}"/>
+                                <Run Text=" kW" FontSize="13" Foreground="{StaticResource Muted}"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Lbl}" Margin="0,4,0,0" Text="{Binding Grid.GridStatus}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="BATTERY" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource Green}" Margin="0,4,0,0">
+                                <Run Text="{Binding Battery.Soc}"/>
+                                <Run Text=" %" FontSize="13" Foreground="{StaticResource Muted}"/>
+                            </TextBlock>
+                            <ProgressBar Value="{Binding Battery.Soc}" Maximum="100" Height="5"
+                                         Foreground="{StaticResource Green}" Background="#E5E7EB"
+                                         BorderThickness="0" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Generation -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Electricity Generation" Style="{StaticResource Title}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="44"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="DC"      Style="{StaticResource Lbl}"/>
+                                    <TextBlock Text="Voltage" Style="{StaticResource Lbl}" Grid.Column="1"/>
+                                    <TextBlock Text="Current" Style="{StaticResource Lbl}" Grid.Column="2"/>
+                                    <TextBlock Text="Power"   Style="{StaticResource Lbl}" Grid.Column="3"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Generation.PvChannels}" ItemTemplate="{StaticResource PvRow}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="44"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="AC"        Style="{StaticResource Lbl}"/>
+                                    <TextBlock Text="Voltage"   Style="{StaticResource Lbl}" Grid.Column="1"/>
+                                    <TextBlock Text="Current"   Style="{StaticResource Lbl}" Grid.Column="2"/>
+                                    <TextBlock Text="Frequency" Style="{StaticResource Lbl}" Grid.Column="3"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Generation.AcPhases}" ItemTemplate="{StaticResource AcRow}"/>
+                            </StackPanel>
+                        </Grid>
+                        <Border Background="#F8FAFC" CornerRadius="6" Padding="12,10" Margin="0,12,0,0">
+                            <UniformGrid Columns="4">
+                                <StackPanel>
+                                    <TextBlock Text="Today" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Foreground="{StaticResource Accent}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0">
+                                        <Run Text="{Binding Generation.DailyProduction, StringFormat='{}{0:F2}'}"/><Run Text=" kWh"/></TextBlock>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Cumulative" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Foreground="{StaticResource Accent}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0">
+                                        <Run Text="{Binding Generation.CumulativeProduction, StringFormat='{}{0:F2}'}"/><Run Text=" kWh"/></TextBlock>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Output" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Foreground="{StaticResource Accent}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0">
+                                        <Run Text="{Binding Generation.OutputPower, StringFormat='{}{0:F2}'}"/><Run Text=" kVA"/></TextBlock>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Power Factor" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Foreground="{StaticResource Accent}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0"
+                                               Text="{Binding Generation.PowerFactor, StringFormat='{}{0:F2}'}"/>
+                                </StackPanel>
+                            </UniformGrid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Grid · Load · Battery row -->
+                <UniformGrid Columns="3">
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Grid" Style="{StaticResource Title}" Foreground="{StaticResource Accent}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Voltage L1" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.VoltageL1, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                                    <TextBlock Text="Voltage L2" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.VoltageL2, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                                    <TextBlock Text="Voltage L3" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.VoltageL3, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                                    <TextBlock Text="Frequency" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.GridFrequency, StringFormat='{}{0:F2}'}"/><Run Text=" Hz"/></TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Current L1" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.CurrentL1, StringFormat='{}{0:F2}'}"/><Run Text=" A"/></TextBlock>
+                                    <TextBlock Text="Current L2" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.CurrentL2, StringFormat='{}{0:F2}'}"/><Run Text=" A"/></TextBlock>
+                                    <TextBlock Text="Current L3" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.CurrentL3, StringFormat='{}{0:F2}'}"/><Run Text=" A"/></TextBlock>
+                                    <TextBlock Text="Daily Buy" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Accent}"><Run Text="{Binding Grid.DailyEnergyBuy, StringFormat='{}{0:F2}'}"/><Run Text=" kWh"/></TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Load" Style="{StaticResource Title}" Foreground="{StaticResource Purple}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Voltage L1" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.VoltageL1, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                                    <TextBlock Text="Voltage L2" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.VoltageL2, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                                    <TextBlock Text="Voltage L3" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.VoltageL3, StringFormat='{}{0:F1}'}"/><Run Text=" V"/></TextBlock>
+                                    <TextBlock Text="Total" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.TotalConsumptionPower, StringFormat='{}{0:F2}'}"/><Run Text=" kW"/></TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Power L1" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.PowerL1, StringFormat='{}{0:F0}'}"/><Run Text=" W"/></TextBlock>
+                                    <TextBlock Text="Power L2" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.PowerL2, StringFormat='{}{0:F0}'}"/><Run Text=" W"/></TextBlock>
+                                    <TextBlock Text="Power L3" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.PowerL3, StringFormat='{}{0:F0}'}"/><Run Text=" W"/></TextBlock>
+                                    <TextBlock Text="Today" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Purple}"><Run Text="{Binding Load.DailyConsumption, StringFormat='{}{0:F2}'}"/><Run Text=" kWh"/></TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Battery" Style="{StaticResource Title}" Foreground="{StaticResource Green}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Voltage" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}"><Run Text="{Binding Battery.Voltage, StringFormat='{}{0:F2}'}"/><Run Text=" V"/></TextBlock>
+                                    <TextBlock Text="Current" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}"><Run Text="{Binding Battery.Current1, StringFormat='{}{0:F2}'}"/><Run Text=" A"/></TextBlock>
+                                    <TextBlock Text="Power" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}"><Run Text="{Binding Battery.Power, StringFormat='{}{0:F0}'}"/><Run Text=" W"/></TextBlock>
+                                    <TextBlock Text="Status" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}" Text="{Binding Battery.BatteryStatus}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Capacity" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}"><Run Text="{Binding Battery.RatedCapacity, StringFormat='{}{0:F0}'}"/><Run Text=" Ah"/></TextBlock>
+                                    <TextBlock Text="Temperature" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}"><Run Text="{Binding Battery.BatteryTemperature, StringFormat='{}{0:F1}'}"/><Run Text=" °C"/></TextBlock>
+                                    <TextBlock Text="Today Charge" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}"><Run Text="{Binding Battery.DailyChargingEnergy, StringFormat='{}{0:F2}'}"/><Run Text=" kWh"/></TextBlock>
+                                    <TextBlock Text="Type" Style="{StaticResource Lbl}"/>
+                                    <TextBlock Style="{StaticResource Val}" Foreground="{StaticResource Green}" Text="{Binding Battery.BatteryType}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                </UniformGrid>
+
+                <!-- Battery Settings (live from Settings dialog) -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock Text="Battery Settings" Style="{StaticResource Title}" Margin="0"/>
+                            <TextBlock Text="live from Settings dialog" FontSize="11" Foreground="{StaticResource Muted}"
+                                       VerticalAlignment="Bottom" Margin="10,0,0,2"/>
+                        </DockPanel>
+                        <UniformGrid Columns="3">
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Battery Type" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.BattType}"/>
+                                <TextBlock Text="Capacity" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.BatteryCapacity}"/><Run Text=" Ah"/></TextBlock>
+                                <TextBlock Text="Max Charge Current" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.MaxACharge}"/><Run Text=" A"/></TextBlock>
+                                <TextBlock Text="Max Discharge Current" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.MaxADischarge}"/><Run Text=" A"/></TextBlock>
+                                <TextBlock Text="Charge Efficiency" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.BattChargeEfficiency}"/><Run Text=" %"/></TextBlock>
+                                <TextBlock Text="Resistance" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.BattResistance}"/><Run Text=" mΩ"/></TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Shutdown" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.BattShutdownPercent}"/><Run Text=" %"/></TextBlock>
+                                <TextBlock Text="Restart" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.BattRestartPercent}"/><Run Text=" %"/></TextBlock>
+                                <TextBlock Text="Low" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.BattLowPercent}"/><Run Text=" %"/></TextBlock>
+                                <TextBlock Text="Activate Battery" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.ActivateBattery}"/>
+                                <TextBlock Text="Lithium Mode" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.LithiumMode}"/>
+                                <TextBlock Text="Grid Charge" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.GridCharge}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Gen Charge" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.GenCharge}"/>
+                                <TextBlock Text="Grid Signal" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.GridSignal}"/>
+                                <TextBlock Text="Gen Signal" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.GenSignal}"/>
+                                <TextBlock Text="Gen Force" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}" Text="{Binding BatterySetting.GenForce}"/>
+                                <TextBlock Text="Gen Max Run Time" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.GenMaxRunTime}"/><Run Text=" h"/></TextBlock>
+                                <TextBlock Text="Gen Down Time" Style="{StaticResource Lbl}"/>
+                                <TextBlock Style="{StaticResource Val}"><Run Text="{Binding BatterySetting.GenDownTime}"/><Run Text=" h"/></TextBlock>
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
